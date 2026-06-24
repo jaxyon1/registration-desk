@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f6f3" />
+    <title>Стойка регистрации</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#registration" aria-label="Стойка регистрации">
+          <span class="brand-mark">R</span>
+          <span>Registration desk</span>
+        </a>
+
+        <nav class="nav" aria-label="Основная навигация">
+          <button class="nav-item is-active" data-route="registration" type="button">Регистрация</button>
+          <button class="nav-item" data-route="setup" type="button">Участники</button>
+          <button class="nav-item" data-route="export" type="button">Итоги</button>
+        </nav>
+
+        <button class="printer-status" id="printer-button" type="button" data-state="idle">
+          <span class="status-dot"></span>
+          <span id="printer-label">Подключить принтер</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="page registration-page is-active" data-page="registration">
+          <div class="registration-header">
+            <div>
+              <p class="eyebrow">Рабочее место оператора</p>
+              <h1>Регистрация участников</h1>
+            </div>
+            <div class="event-stats" aria-label="Статистика мероприятия">
+              <div><strong id="stat-checked-in">0</strong><span>пришли</span></div>
+              <div><strong id="stat-total">0</strong><span>в списке</span></div>
+              <div><strong id="stat-printed">0</strong><span>бейджей</span></div>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-box">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="search-input" type="search" autocomplete="off" placeholder="Имя, фамилия, компания, email или Telegram" autofocus />
+              <kbd>⌘ K</kbd>
+            </label>
+            <button class="button primary" id="new-guest-button" type="button"><span>＋</span> Новый гость</button>
+          </div>
+
+          <section class="results-card">
+            <div class="results-toolbar">
+              <div>
+                <span class="results-title" id="results-title">Все участники</span>
+                <span class="results-count" id="results-count">0</span>
+              </div>
+              <div class="filters" role="group" aria-label="Фильтр участников">
+                <button class="filter is-active" data-filter="all" type="button">Все</button>
+                <button class="filter" data-filter="pending" type="button">Ожидаются</button>
+                <button class="filter" data-filter="checked-in" type="button">Пришли</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="guest-table">
+                <thead><tr><th>Участник</th><th>Компания</th><th>Контакт</th><th>Статус</th><th></th></tr></thead>
+                <tbody id="guest-list"></tbody>
+              </table>
+              <div class="empty-state" id="empty-results" hidden>
+                <div class="empty-icon">⌕</div>
+                <h2>Никого не нашли</h2>
+                <p>Проверьте запрос или создайте нового гостя.</p>
+                <button class="button secondary" id="empty-new-guest" type="button">Создать гостя</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="page setup-page" data-page="setup">
+          <div class="page-heading">
+            <div><p class="eyebrow">Подготовка мероприятия</p><h1>Участники и оборудование</h1></div>
+          </div>
+
+          <div class="setup-grid">
+            <section class="surface import-card">
+              <div class="section-number">01</div>
+              <div>
+                <h2>Загрузить список участников</h2>
+                <p>CSV в UTF-8 с колонками: first_name, last_name, company, email, telegram.</p>
+                <label class="dropzone" id="dropzone">
+                  <input id="csv-input" type="file" accept=".csv,text/csv" hidden />
+                  <span class="drop-icon">⇧</span>
+                  <strong>Выберите CSV-файл</strong>
+                  <span>или перетащите его сюда</span>
+                </label>
+                <div class="import-result" id="import-result" hidden></div>
+                <div class="inline-actions">
+                  <button class="text-button" id="download-example" type="button">Скачать пример CSV</button>
+                  <button class="text-button danger" id="clear-data" type="button">Очистить данные</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="surface printer-card">
+              <div class="section-number">02</div>
+              <div>
+                <h2>Подключить NIIMBOT B3S</h2>
+                <p>Проверенная конфигурация: B1, плотность 3, компенсация −16 px.</p>
+                <div class="device-box">
+                  <div class="device-icon">▣</div>
+                  <div><strong id="setup-printer-name">Принтер не подключён</strong><span id="setup-printer-detail">Включите B3S и закройте приложение NIIMBOT</span></div>
+                </div>
+                <div class="button-stack">
+                  <button class="button primary" id="setup-connect-printer" type="button">Найти принтер</button>
+                  <button class="button secondary" id="test-print-button" type="button" disabled>Тестовая печать</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="surface data-summary">
+            <div><span>Всего записей</span><strong id="summary-total">0</strong></div>
+            <div><span>Из CSV</span><strong id="summary-imported">0</strong></div>
+            <div><span>Добавлены вручную</span><strong id="summary-manual">0</strong></div>
+            <div><span>Последнее изменение</span><strong id="summary-updated">—</strong></div>
+          </section>
+        </section>
+
+        <section class="page export-page" data-page="export">
+          <div class="page-heading">
+            <div><p class="eyebrow">После мероприятия</p><h1>Итоги регистрации</h1></div>
+          </div>
+          <div class="report-grid">
+            <section class="surface report-main">
+              <div class="report-score"><strong id="report-rate">0%</strong><span>участников пришли</span></div>
+              <div class="report-bars">
+                <div><span>Зарегистрированы</span><div class="bar"><i id="checked-bar"></i></div><strong id="report-checked">0</strong></div>
+                <div><span>Не пришли</span><div class="bar muted"><i id="pending-bar"></i></div><strong id="report-pending">0</strong></div>
+                <div><span>Добавлены вручную</span><div class="bar accent"><i id="manual-bar"></i></div><strong id="report-manual">0</strong></div>
+              </div>
+            </section>
+            <section class="surface export-action">
+              <div class="export-icon">⇩</div>
+              <h2>Скачать итоговый CSV</h2>
+              <p>Статус, время прихода, ручные гости и количество напечатанных бейджей.</p>
+              <button class="button primary" id="export-button" type="button">Экспортировать результаты</button>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="guest-drawer" id="guest-drawer" aria-hidden="true" aria-label="Карточка гостя">
+      <div class="drawer-header">
+        <div><p class="eyebrow">Карточка гостя</p><h2 id="drawer-title">Участник</h2></div>
+        <button class="icon-button" id="close-drawer" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="drawer-content">
+        <div class="guest-status-card" id="drawer-status-card">
+          <div><span id="drawer-status-label">Ожидается</span><strong id="drawer-checkin-time">Не зарегистрирован</strong></div>
+          <button class="button checkin" id="drawer-checkin" type="button">Отметить приход</button>
+        </div>
+
+        <form id="guest-form" class="guest-form">
+          <div class="form-grid">
+            <label><span>Имя</span><input name="firstName" required /></label>
+            <label><span>Фамилия</span><input name="lastName" /></label>
+          </div>
+          <label><span>Компания</span><input name="company" /></label>
+          <label><span>Email</span><input name="email" type="email" /></label>
+          <label><span>Telegram</span><input name="telegram" /></label>
+          <button class="text-button save-link" type="submit">Сохранить изменения</button>
+        </form>
+
+        <div class="badge-section">
+          <div class="section-heading"><div><p class="eyebrow">Бейдж</p><h3>Предпросмотр печати</h3></div><span id="print-count-label">Не печатался</span></div>
+          <div class="badge-stage"><canvas id="badge-canvas" width="320" height="480"></canvas></div>
+          <button class="button print-button" id="print-badge-button" type="button" disabled><span>Напечатать бейдж</span><span>↗</span></button>
+          <p class="print-hint" id="print-hint">Сначала подключите принтер</p>
+        </div>
+      </div>
+    </aside>
+
+    <dialog id="new-guest-dialog" class="dialog">
+      <form method="dialog" id="new-guest-form">
+        <div class="dialog-header"><div><p class="eyebrow">Новая запись</p><h2>Добавить гостя</h2></div><button class="icon-button" value="cancel" aria-label="Закрыть">×</button></div>
+        <div class="dialog-body">
+          <div class="form-grid">
+            <label><span>Имя *</span><input name="firstName" required autofocus /></label>
+            <label><span>Фамилия</span><input name="lastName" /></label>
+          </div>
+          <label><span>Компания</span><input name="company" /></label>
+          <label><span>Email</span><input name="email" type="email" /></label>
+          <label><span>Telegram</span><input name="telegram" /></label>
+          <label class="checkbox"><input name="checkInNow" type="checkbox" checked /><span>Сразу отметить приход</span></label>
+        </div>
+        <div class="dialog-actions"><button class="button secondary" value="cancel">Отмена</button><button class="button primary" id="create-guest-submit" value="default">Создать гостя</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="import-confirm-dialog" class="dialog confirm-dialog">
+      <div class="dialog-header">
+        <div><p class="eyebrow">Повторный импорт</p><h2>Заменить список участников?</h2></div>
+        <button class="icon-button" id="close-import-confirm" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="dialog-body confirm-body">
+        <p>Новая загрузка полностью заменит текущий список вместе со статусами регистрации и историей печати.</p>
+        <div class="import-comparison">
+          <div><span>Сейчас в приложении</span><strong id="current-import-count">0 участников</strong><small id="current-import-detail">0 зарегистрированы</small></div>
+          <span class="comparison-arrow">→</span>
+          <div><span>В новом CSV</span><strong id="next-import-count">0 участников</strong><small id="next-import-filename">—</small></div>
+        </div>
+        <div class="safety-note"><strong>Рекомендуется:</strong> сохранить текущие результаты в CSV перед заменой.</div>
+      </div>
+      <div class="dialog-actions import-actions">
+        <button class="button secondary" id="cancel-import" type="button">Отмена</button>
+        <button class="text-button danger" id="replace-without-backup" type="button">Заменить без копии</button>
+        <button class="button primary" id="backup-and-replace" type="button">Скачать копию и заменить</button>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

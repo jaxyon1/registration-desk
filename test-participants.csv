@@ -1,0 +1,21 @@
+id,first_name,last_name,company,email,telegram
+1,Иван,Петров,2ГИС,ivan.petrov@example.com,@ivan_petrov
+2,Анна,Смирнова,Яндекс,anna.smirnova@example.com,@annasm
+3,Константин,Константинопольский,2ГИС,konstantin.long@example.com,@constantine
+4,Александра,Верещагина-Розанова,"Лаборатория пользовательских исследований и продуктовой аналитики",alexandra.vr@example.com,@alexandra_vr
+5,Лев,Ли,ООО «Рога и копыта»,lev.li@example.com,@levli
+6,Ёлка,Берёзкина,Ё-мобиль,elka@example.com,@yolka
+7,Жанна,Д'Арк,Independent,jeanne@example.com,@jeanne
+8,Анна-Мария,Соколова,Тинькофф,anna.maria@example.com,@anna_maria
+9,Tim,O'Reilly,O'Reilly Media,tim@example.com,@timoreilly
+10,Алексей,Ким,"Компания, в названии которой есть запятая",alex.kim@example.com,@alexkim
+11,Мария,Волкова,"Студия «Белый квадрат»",maria.volkova@example.com,@mvolkova
+12,Сергей,Иванов,,sergey.ivanov@example.com,@sergey_i
+13,Ольга,Никитина,Контур,,@olga_n
+14,Роман,Орлов,Avito,roman.orlov@example.com,
+15,Ия,Ли,МТС,iya.li@example.com,@iya
+16,Александр,Александров,ОченьДлинноеНазваниеКомпанииБезПробеловДляПроверкиУменьшенияШрифта,alexander@example.com,@alexander
+17,Анна,Смирнова,Ozon,anna.smirnova@example.com,@anna_duplicate_email
+18,Иван,Петров,JetBrains,ivan.other@example.com,@ivan_other
+19,,Безымянный,Неизвестная компания,no-name@example.com,@noname
+20,Софья,Фёдорова,Selectel,SOFYA.FEDOROVA@EXAMPLE.COM,sofya_without_at
